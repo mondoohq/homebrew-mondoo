@@ -5,15 +5,15 @@
 class Cnquery < Formula
   desc "Transitional package for cnquery to cnspec migration"
   homepage "https://mondoo.com"
-  version "14.14.0"
+  version "14.15.0"
   depends_on "cnspec"
 
   if Hardware::CPU.intel?
-    sha256 "37981abbd69805c3c2667c97baafc5a8427bc5433a19c61f1cc729f17ace55a2"
-    url "https://releases.mondoo.com/cnspec/14.14.0/cnspec_14.14.0_darwin_amd64.tar.gz"
+    sha256 "177fe38f07c018ce8ecb179effeda51613566fe2dc0d31e76580b901363da250"
+    url "https://releases.mondoo.com/cnspec/14.15.0/cnspec_14.15.0_darwin_amd64.tar.gz"
   else
-    sha256 "a5296d01e8500e8559d8e16bf3a5367f02ba5e4e0c500ea16d87822bf88cf716"
-    url "https://releases.mondoo.com/cnspec/14.14.0/cnspec_14.14.0_darwin_arm64.tar.gz"
+    sha256 "e274365bb2090d0756baa26bb75cfb2e3153446a1cc780adf0be11d918d2d02f"
+    url "https://releases.mondoo.com/cnspec/14.15.0/cnspec_14.15.0_darwin_arm64.tar.gz"
   end
 
   def install
