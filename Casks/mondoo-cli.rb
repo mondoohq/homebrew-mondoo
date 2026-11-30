@@ -5,11 +5,11 @@
 cask "mondoo-cli" do
   name "Mondoo"
   desc "Mondoo Enterprise Package for cnquery and cnspec"
-  version "14.14.0"
+  version "14.15.0"
   homepage "https://mondoo.com"
 
   url "https://releases.mondoo.com/mondoo/#{version}/mondoo_#{version}_darwin_universal.pkg"
-  sha256 "1c6a0f435556307ee4d0c72ff972c2b7b3e9395155044cfee4f529d4f4800a6c"
+  sha256 "7dd03a1aaa8370a7284efa9fcaecd626493b4db22ff5cd32aec208004b25b8a6"
 
   livecheck do
     url "https://releases.mondoo.com/mondoo/latest/index.html"
