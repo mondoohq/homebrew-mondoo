@@ -5,15 +5,15 @@
 class Cnspec < Formula
   desc "Cloud-Native Security and Policy Framework"
   homepage "https://mondoo.com"
-  version "14.15.0"
+  version "14.16.0"
   depends_on "mql"
 
   if Hardware::CPU.intel?
-    sha256 "177fe38f07c018ce8ecb179effeda51613566fe2dc0d31e76580b901363da250"
-    url "https://releases.mondoo.com/cnspec/14.15.0/cnspec_14.15.0_darwin_amd64.tar.gz"
+    sha256 "e026cd5032051fc0c0332bee6fd6e0c0ed198b978607cf667bfbd5dc83aaa560"
+    url "https://releases.mondoo.com/cnspec/14.16.0/cnspec_14.16.0_darwin_amd64.tar.gz"
   else
-    sha256 "e274365bb2090d0756baa26bb75cfb2e3153446a1cc780adf0be11d918d2d02f"
-    url "https://releases.mondoo.com/cnspec/14.15.0/cnspec_14.15.0_darwin_arm64.tar.gz"
+    sha256 "ea37394e7dc10bf5532685bbb4835c40f2eb1cd6abc63eb59b7452af9436efb0"
+    url "https://releases.mondoo.com/cnspec/14.16.0/cnspec_14.16.0_darwin_arm64.tar.gz"
   end
 
   def install
