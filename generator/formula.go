@@ -4,41 +4,9 @@
 package main
 
 import (
-	"encoding/json"
 	"io"
-	"net/http"
 	"text/template"
 )
-
-type Latest struct {
-	Files []File `json:"files"`
-}
-
-type File struct {
-	Filename string `json:"filename"`
-	Size     int    `json:"size"`
-	Platform string `json:"platform"`
-	Hash     string `json:"hash"`
-}
-
-func fetchLatest(latestUrl string) (*Latest, error) {
-	resp, err := http.Get(latestUrl)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	data, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, err
-	}
-
-	var latest Latest
-	if err := json.Unmarshal(data, &latest); err != nil {
-		return nil, err
-	}
-
-	return &latest, nil
-}
 
 type Formula struct {
 	Class       string `json:"class"`
