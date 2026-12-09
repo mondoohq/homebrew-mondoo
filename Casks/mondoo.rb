@@ -5,11 +5,11 @@
 cask "mondoo" do
   name "Mondoo"
   desc "Mondoo Enterprise Package for cnquery and cnspec"
-  version "14.19.0"
+  version "14.20.0"
   homepage "https://mondoo.com"
 
   url "https://releases.mondoo.com/mondoo/#{version}/mondoo_#{version}_darwin_universal.pkg"
-  sha256 "a64cb3d9b6ae188267929be9768f173061fd07c9fa46156c5f3bd45326fc9729"
+  sha256 "9af2b9ae429b79594489f33b0ee4ec1915dd0ed70b052d869c3b3f03aa2f2bce"
 
   livecheck do
     url "https://releases.mondoo.com/mondoo/latest/index.html"
