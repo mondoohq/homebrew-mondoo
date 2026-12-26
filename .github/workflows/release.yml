@@ -69,7 +69,9 @@ jobs:
           go-version: '>=1.23.0'
 
       # runs go to generate the update
-      - run: make update
+      - run: make update VERSION="${VERSION_INPUT}"
+        env:
+          VERSION_INPUT: ${{ steps.version.outputs.version }}
 
       # Commit changes
       - name: setup git config

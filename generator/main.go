@@ -8,126 +8,123 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"regexp"
-	"strings"
 )
 
 type product struct {
-	latestUrl string
-	desc      string
-	homepage  string
-	binary    string
-	class     string
-	pkg       string
+	desc     string
+	homepage string
+	binary   string
+	class    string
+	pkg      string
 }
 
 var products = map[string]product{
 	"mondoo": {
-		latestUrl: "https://releases.mondoo.com/mondoo/latest.json?ignoreCache=1",
-		desc:      "Mondoo Enterprise Package for cnquery and cnspec",
-		homepage:  "https://mondoo.com",
-		binary:    "mondoo",
-		class:     "Mondoo",
-		pkg:       "mondoo",
+		desc:     "Mondoo Enterprise Package for cnquery and cnspec",
+		homepage: "https://mondoo.com",
+		binary:   "mondoo",
+		class:    "Mondoo",
+		pkg:      "mondoo",
 	},
 	"mondoo-cli": {
-		latestUrl: "https://releases.mondoo.com/mondoo/latest.json?ignoreCache=1",
-		desc:      "Mondoo Enterprise Package for cnquery and cnspec",
-		homepage:  "https://mondoo.com",
-		binary:    "mondoo",
-		class:     "Mondoo",
-		pkg:       "mondoo-cli",
+		desc:     "Mondoo Enterprise Package for cnquery and cnspec",
+		homepage: "https://mondoo.com",
+		binary:   "mondoo",
+		class:    "Mondoo",
+		pkg:      "mondoo-cli",
 	},
 	"cnquery": {
-		latestUrl: "https://releases.mondoo.com/cnspec/latest.json?ignoreCache=1",
-		desc:      "Transitional package for cnquery to cnspec migration",
-		homepage:  "https://mondoo.com",
-		binary:    "cnspec",
-		class:     "Cnquery",
+		desc:     "Transitional package for cnquery to cnspec migration",
+		homepage: "https://mondoo.com",
+		binary:   "cnspec",
+		class:    "Cnquery",
 	},
 	"cnspec": {
-		latestUrl: "https://releases.mondoo.com/cnspec/latest.json?ignoreCache=1",
-		desc:      "Cloud-Native Security and Policy Framework",
-		homepage:  "https://mondoo.com",
-		binary:    "cnspec",
-		class:     "Cnspec",
+		desc:     "Cloud-Native Security and Policy Framework",
+		homepage: "https://mondoo.com",
+		binary:   "cnspec",
+		class:    "Cnspec",
 	},
 	"mql": {
-		latestUrl: "https://releases.mondoo.com/mql/latest.json?ignoreCache=1",
-		desc:      "MQL - Asset Inventory Query Language",
-		homepage:  "https://mondoo.com",
-		binary:    "mql",
-		class:     "Mql",
+		desc:     "MQL - Asset Inventory Query Language",
+		homepage: "https://mondoo.com",
+		binary:   "mql",
+		class:    "Mql",
 	},
 }
 
-// Usage: go run main.go
-// Example: go run generator/main.go mondoo Formula/mondoo.rb
+// Usage: go run . <formula|cask> <product> [version]
+// The version can also be set via the VERSION environment variable. If neither
+// is given, the latest release is resolved. Pass an explicit version during
+// releases so every generated file references the same, already published release.
+// Example: go run . formula cnspec 14.17.0
 func main() {
-	if len(os.Args) != 3 {
-		panic("need argument 'formula' or 'cask'")
+	if len(os.Args) < 3 || len(os.Args) > 4 {
+		log.Fatal("usage: <formula|cask> <product> [version]")
 	}
 
-	productName := os.Args[2]
-	product := products[productName]
-
-	latest, err := fetchLatest(product.latestUrl)
-	if err != nil {
-		log.Fatal(err)
+	kind := os.Args[1]
+	product, ok := products[os.Args[2]]
+	if !ok {
+		log.Fatalf("unknown product %q", os.Args[2])
 	}
 
-	var versionMatcher = regexp.MustCompile(product.binary + `\/(\d+.\d+.\d+(?:[-\d\w]+)?)\/` + product.binary)
+	version := os.Getenv("VERSION")
+	if len(os.Args) == 4 {
+		version = os.Args[3]
+	}
 
 	buf := new(bytes.Buffer)
-	switch os.Args[1] {
+	switch kind {
 	case "formula":
-		// filter by darwin releases and create formula
+		v, err := resolveVersion(product.binary, version, "darwin", "arm64", "tar.gz")
+		if err != nil {
+			log.Fatal(err)
+		}
 		formula := &Formula{
 			Class:    product.class,
 			Desc:     product.desc,
 			Homepage: product.homepage,
 			Binary:   product.binary,
+			Version:  v,
 		}
-
-		for i := range latest.Files {
-			f := latest.Files[i]
-
-			m := versionMatcher.FindStringSubmatch(f.Filename)
-			if len(m) == 2 {
-				formula.Version = m[1]
-			}
-
-			if f.Platform == "darwin" && strings.HasSuffix(f.Filename, "amd64.tar.gz") {
-				formula.Sha256Amd64 = f.Hash
-			}
-			if f.Platform == "darwin" && strings.HasSuffix(f.Filename, "arm64.tar.gz") {
-				formula.Sha256Arm64 = f.Hash
-			}
+		if formula.Sha256Amd64, err = fetchSha256(product.binary, "darwin", "amd64", "tar.gz", v); err != nil {
+			log.Fatal(err)
 		}
-		formula.Render(buf)
+		if formula.Sha256Arm64, err = fetchSha256(product.binary, "darwin", "arm64", "tar.gz", v); err != nil {
+			log.Fatal(err)
+		}
+		if err := formula.Render(buf); err != nil {
+			log.Fatal(err)
+		}
 	case "cask":
+		v, err := resolveVersion(product.binary, version, "darwin", "universal", "pkg")
+		if err != nil {
+			log.Fatal(err)
+		}
 		cask := &Cask{
 			Pkg:      product.pkg,
 			Desc:     product.desc,
 			Homepage: product.homepage,
 			Binary:   product.binary,
+			Version:  v,
 		}
-
-		for i := range latest.Files {
-			f := latest.Files[i]
-
-			m := versionMatcher.FindStringSubmatch(f.Filename)
-			if len(m) == 2 {
-				cask.Version = m[1]
-			}
-
-			if f.Platform == "darwin" && strings.HasSuffix(f.Filename, "darwin_universal.pkg") {
-				cask.Sha256 = f.Hash
-			}
+		if cask.Sha256, err = fetchSha256(product.binary, "darwin", "universal", "pkg", v); err != nil {
+			log.Fatal(err)
 		}
-		cask.Render(buf)
+		if err := cask.Render(buf); err != nil {
+			log.Fatal(err)
+		}
+	default:
+		log.Fatalf("unknown type %q, need 'formula' or 'cask'", kind)
 	}
 
 	fmt.Println(buf.String())
-	os.Exit(0)
+}
+
+func resolveVersion(pkg, version, platform, arch, filetype string) (string, error) {
+	if version == "" {
+		return fetchLatestVersion(pkg, platform, arch, filetype)
+	}
+	return normalizeVersion(version)
 }
