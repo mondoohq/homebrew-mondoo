@@ -5,15 +5,15 @@
 class Mql < Formula
   desc "MQL - Asset Inventory Query Language"
   homepage "https://mondoo.com"
-  version "14.24.0"
+  version "14.25.0"
   
 
   if Hardware::CPU.intel?
-    sha256 "fc3b895b7adc7262732c8cc5673c23a9016be7c005bd1400c7bd626be67cf1cf"
-    url "https://releases.mondoo.com/mql/14.24.0/mql_14.24.0_darwin_amd64.tar.gz"
+    sha256 "3b743719046d55be6394a55d6dcffd69e103efa112f329e2a0706839e83e30b5"
+    url "https://releases.mondoo.com/mql/14.25.0/mql_14.25.0_darwin_amd64.tar.gz"
   else
-    sha256 "6acea5d4cc83a7658fdd01ca2c068ebcba28a7aa03b611d503a00dc789c8c9ac"
-    url "https://releases.mondoo.com/mql/14.24.0/mql_14.24.0_darwin_arm64.tar.gz"
+    sha256 "fc2b7b1af004f5843f4c5418b98ad09e16777adb4d51a1edd6ce080a443cf0c9"
+    url "https://releases.mondoo.com/mql/14.25.0/mql_14.25.0_darwin_arm64.tar.gz"
   end
 
   def install
