@@ -1,4 +1,4 @@
-// Copyright Mondoo, Inc. 2026
+// Copyright Mondoo, Inc. 2027
 // SPDX-License-Identifier: BUSL-1.1
 
 package main
@@ -51,7 +51,7 @@ type Formula struct {
 }
 
 var formulaTemplate = `
-# Copyright Mondoo, Inc. 2026
+# Copyright Mondoo, Inc. 2027
 # SPDX-License-Identifier: BUSL-1.1
 
 class {{ .Class }} < Formula
