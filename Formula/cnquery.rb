@@ -1,5 +1,5 @@
 
-# Copyright Mondoo, Inc. 2026
+# Copyright Mondoo, Inc. 2027
 # SPDX-License-Identifier: BUSL-1.1
 
 class Cnquery < Formula
